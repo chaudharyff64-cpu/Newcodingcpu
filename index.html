@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tnakyou mitju </title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    height: 100vh;
+    background: linear-gradient(135deg, #FFC0CB, #D8BFD8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+  }
+
+  h1 {
+    position: absolute;
+    top: 20px;
+    width: 100%;
+    text-align: center;
+    font-size: 3rem;
+    color: #fff;
+    text-shadow: 0 0 10px #fff, 0 0 20px #ff5c7c;
+    z-index: 10;
+  }
+
+  .heart-center {
+    width: 220px;
+    height: 220px;
+    z-index: 15;
+    cursor: pointer;
+    filter: drop-shadow(0 0 20px #ff1c68);
+    animation: heartPulse 1.2s infinite ease-in-out;
+    transition: opacity 0.3s ease;
+  }
+
+  @keyframes heartPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  .click-hint {
+    color: white;
+    font-size: 1.2rem;
+    margin-top: 25px;
+    z-index: 10;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: bold;
+    animation: colorPulse 2s infinite ease-in-out;
+  }
+
+  @keyframes colorPulse {
+    0%, 100% { color: #ffffff; opacity: 0.6; }
+    50% { color: #FFD700; opacity: 1; }
+  }
+
+  .heart-snow {
+    position: fixed;
+    top: -50px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(360deg); }
+  }
+
+  #heart-animation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .vortex-heart {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) translate(var(--startX), var(--startY));
+    animation: explodeVortex var(--d) linear forwards;
+    font-size: var(--size);
+  }
+
+  @keyframes explodeVortex {
+    0% { transform: translate(-50%, -50%) translate(0, 0); opacity: 1; }
+    100% { transform: translate(-50%, -50%) translate(var(--startX), var(--startY)); opacity: 0; }
+  }
+
+  #messageCard {
+    position: absolute;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 35px;
+    border-radius: 25px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    width: 85%;
+    max-width: 400px;
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+    transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  #messageCard.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  .action-button {
+    display: inline-block;
+    background: #ff1c68;
+    color: white;
+    text-decoration: none;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-weight: bold;
+    margin-top: 20px;
+  }
+
+  .floating-pic {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.3));
+  }
+</style>
+</head>
+<body>
+
+<div id="heart-animation"></div>
+
+<h1>🫡 धन्यवाद मित्जु 💗</h1>
+
+<svg class="heart-center" id="mainHeart" viewBox="0 0 24 24">
+  <path fill="#ff1c68" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+</svg>
+
+<div class="click-hint" id="hint">💖 Press to Start 💖</div>
+
+<div id="messageCard">
+  <div class="message-text">
+   Thank you so much, Mitju!,<br><br>
+     This is going to help me a lot. I really appreciate you sharing these PDFs with me.
+
+  
+<audio id="bgMusic" loop>
+  <source src="mitjuu.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById('bgMusic');
+const mainHeart = document.getElementById('mainHeart');
+const hint = document.getElementById('hint');
+const messageCard = document.getElementById('messageCard');
+const vortexContainer = document.getElementById('heart-animation');
+
+// --- BACKGROUND SNOW ---
+function createSnow() {
+    const snow = document.createElement('div');
+    snow.className = 'heart-snow';
+    const icons = ['❤️', '💗', '💕', '🤍'];
+    snow.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+    const size = Math.random() * 20 + 10;
+    const startX = Math.random() * 100;
+    const duration = Math.random() * 5 + 5; 
+    const delay = Math.random() * -10; 
+    snow.style.left = startX + 'vw';
+    snow.style.fontSize = size + 'px';
+    snow.style.opacity = Math.random() * 0.7 + 0.3;
+    snow.style.animation = `fall ${duration}s linear ${delay}s infinite`;
+    document.body.appendChild(snow);
+}
+for(let i=0; i<40; i++) { createSnow(); }
+
+// --- CONTINUOUS BALLOON PATTERN ---
+function burstPhotos() {
+  const photoCount = 3; // Number of balloons spawned per wave
+  const bottomY = window.innerHeight;
+  const randomID = Math.random().toString(36).substring(7); // Prevent clipPath conflicts
+  
+  for(let i=0; i<photoCount; i++) {
+    const container = document.createElement('div');
+    container.className = 'floating-pic';
+    const finalSize = 70 + Math.random() * 50; 
+    container.style.width = finalSize + 'px';
+    container.style.height = finalSize + 'px';
+    
+    const spawnX = Math.random() * (window.innerWidth - finalSize);
+    container.style.left = spawnX + 'px';
+    container.style.top = bottomY + 'px';
+
+    container.innerHTML = `
+      <svg viewBox="0 0 32 29.6" width="100%" height="100%">
+        <defs>
+          <clipPath id="balloonClip_${randomID}_${i}">
+            <path d="M23.6,0c-2.9,0-5.6,1.5-7.6,3.9C13.9,1.5,11.2,0,8.3,0C3.7,0,0,3.7,0,8.3c0,4.3,3.4,7.8,8.5,12.6L16,29.6l7.5-8.7c5.1-4.8,8.5-8.3,8.5-12.6C32,3.7,28.3,0,23.6,0z"/>
+          </clipPath>
+        </defs>
+        <image href="mitju.jpg" clip-path="url(#balloonClip_${randomID}_${i})" width="32" height="29.6" preserveAspectRatio="xMidYMid slice"></image>
+      </svg>`;
+
+    document.body.appendChild(container);
+
+    let currentY = bottomY;
+    const upwardSpeed = Math.random() * 1.2 + 0.8; 
+    let opacity = 1;
+
+    function animate() {
+      currentY -= upwardSpeed;
+      const sway = Math.sin(currentY / 60) * 1.5;
+      
+      container.style.transform = `translateY(${currentY - bottomY}px) translateX(${sway}px)`;
+      
+      if (currentY < window.innerHeight * 0.4) {
+        opacity -= 0.003;
+        container.style.opacity = opacity;
+      }
+
+      if (currentY < -finalSize || opacity <= 0) {
+        container.remove();
+        return;
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  // Self-calling loop with no limit for continuous flow
+  setTimeout(burstPhotos, 1500); 
+}
+
+// --- SEQUENTIAL CLICK ACTION ---
+mainHeart.addEventListener('click', () => {
+  music.play().catch(e => console.log("Audio play failed:", e));
+  
+  mainHeart.style.opacity = '0';
+  hint.style.opacity = '0';
+  setTimeout(() => {
+    mainHeart.style.display = 'none';
+    hint.style.display = 'none';
+  }, 300);
+
+  // 1. Original Vortex Burst
+  let vortexInterval = setInterval(() => {
+    for(let i=0; i<12; i++) {
+        const h = document.createElement('div');
+        h.className = 'vortex-heart';
+        h.innerHTML = '💖 💗 ';
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * Math.max(window.innerWidth, window.innerHeight) / 1.5;
+        h.style.setProperty('--startX', `${Math.cos(angle) * distance}px`);
+        h.style.setProperty('--startY', `${Math.sin(angle) * distance}px`);
+        h.style.setProperty('--d', '0.8s');
+        h.style.setProperty('--size', '15px'); 
+        vortexContainer.appendChild(h);
+        setTimeout(() => h.remove(), 800);
+    }
+  }, 60);
+
+  setTimeout(() => {
+    clearInterval(vortexInterval);
+
+    // Burst of small hearts
+    for(let i=0; i<50; i++) {
+      const h = document.createElement('div');
+      h.className = 'vortex-heart';
+      h.innerHTML = '✨ ❤️';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * Math.max(window.innerWidth, window.innerHeight);
+      h.style.setProperty('--startX', `${Math.cos(angle) * dist}px`);
+      h.style.setProperty('--startY', `${Math.sin(angle) * dist}px`);
+      h.style.setProperty('--d', '1.2s');
+      h.style.setProperty('--size', '10px');
+      vortexContainer.appendChild(h);
+      setTimeout(() => h.remove(), 1200);
+    }
+    
+    // 2. Start Continuous Balloons
+    setTimeout(() => {
+      burstPhotos();
+      messageCard.classList.add('show');
+    }, 400);
+
+  }, 2000); 
+});
+</script>
+</body>
+</html>
